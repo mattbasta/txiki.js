@@ -33,6 +33,11 @@ typedef struct TJSRuntime TJSRuntime;
 typedef struct TJSRunOptions {
     int mem_limit;
     size_t stack_size;
+    /* Optional entrypoint bytecode, as produced by tjsc. When entry is NULL the
+       built-in CLI entrypoint runs, so existing embedders are unaffected. Lets an
+       embedder ship its own entrypoint without patching the runtime. */
+    const uint8_t *entry;
+    size_t entry_size;
 } TJSRunOptions;
 
 void TJS_DefaultOptions(TJSRunOptions *options);

@@ -440,7 +440,10 @@ static void uv__stop(uv_async_t *handle) {
 }
 
 void TJS_DefaultOptions(TJSRunOptions *options) {
-    static TJSRunOptions default_options = { .mem_limit = 0, .stack_size = TJS__DEFAULT_STACK_SIZE };
+    static TJSRunOptions default_options = { .mem_limit = 0,
+                                             .stack_size = TJS__DEFAULT_STACK_SIZE,
+                                             .entry = NULL,
+                                             .entry_size = 0 };
 
     memcpy(options, &default_options, sizeof(*options));
 }
@@ -979,8 +982,13 @@ int TJS_Run(TJSRuntime *qrt) {
     if (!qrt->is_worker) {
         uv_unref((uv_handle_t *) &qrt->stop);
 
-        /* If we are running the main interpreter, run the entrypoint. */
-        ret = tjs__eval_bytecode(qrt->ctx, tjs__run_main, tjs__run_main_size, true);
+        /* If we are running the main interpreter, run the entrypoint: the one the
+           embedder supplied, or ours. */
+        if (qrt->options.entry) {
+            ret = tjs__eval_bytecode(qrt->ctx, qrt->options.entry, qrt->options.entry_size, true);
+        } else {
+            ret = tjs__eval_bytecode(qrt->ctx, tjs__run_main, tjs__run_main_size, true);
+        }
     }
 
     if (ret != 0) {
