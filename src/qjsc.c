@@ -281,6 +281,7 @@ void help(void) {
            "-p prefix   set a prefix for the generated variables\n"
            "-n name     set the module name\n"
            "-m          compile as Javascript module (default=autodetect)\n"
+           "-S          compile as a classic script (not a module)\n"
            "-s          strip source code (if -ss is specified debugging info is also stripped)\n",
            JS_GetVersion());
     exit(1);
@@ -305,7 +306,7 @@ int main(int argc, char **argv) {
     strip = 0;
 
     for (;;) {
-        c = getopt(argc, argv, "ho:p:n:ms");
+        c = getopt(argc, argv, "ho:p:n:msS");
         if (c == -1)
             break;
         switch (c) {
@@ -322,6 +323,9 @@ int main(int argc, char **argv) {
                 break;
             case 'm':
                 module = 1;
+                break;
+            case 'S':
+                module = 0;
                 break;
             case 's':
                 strip++;
