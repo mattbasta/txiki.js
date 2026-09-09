@@ -30,6 +30,10 @@
 
 typedef struct TJSRuntime TJSRuntime;
 
+/* Forward-declared rather than including uv.h: an embedder that does not touch
+   the loop should not have libuv on its include path to use this header. */
+struct uv_loop_s;
+
 typedef struct TJSRunOptions {
     int mem_limit;
     size_t stack_size;
@@ -47,6 +51,7 @@ void TJS_FreeRuntime(TJSRuntime *qrt);
 void TJS_Initialize(int argc, char **argv);
 JSContext *TJS_GetJSContext(TJSRuntime *qrt);
 TJSRuntime *TJS_GetRuntime(JSContext *ctx);
+struct uv_loop_s *TJS_GetLoop(TJSRuntime *qrt);
 int TJS_Run(TJSRuntime *qrt);
 void TJS_Stop(TJSRuntime *qrt);
 
