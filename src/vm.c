@@ -185,21 +185,16 @@ static JSValue tjs__js_post_worker_error(JSContext *ctx, JSValue this_val, int a
 }
 
 static JSValue tjs__js_drain_microtasks(JSContext *ctx, JSValue this_val, int argc, JSValue *argv) {
-    TJSRuntime *qrt = TJS_GetRuntime(ctx);
-    CHECK_NOT_NULL(qrt);
-
-    /* Re-entrancy guard: mirrors the HTML spec's "performing a microtask
-     * checkpoint" flag.  Without this, draining microtasks inside
-     * dispatchEvent can cause unbounded nesting of JS_ExecutePendingJob
-     * when a microtask dispatches another event. */
-    if (qrt->draining_microtasks) {
-        return JS_UNDEFINED;
-    }
-
-    qrt->draining_microtasks = true;
-    tjs__drain_microtasks(ctx);
-    qrt->draining_microtasks = false;
-
+    /* Tessel 2: does nothing. EventTarget calls this after each listener. A
+     * browser drains there only when no script is running, and here one always
+     * is, because every dispatch starts in JS. It may be a polyfill that a loop
+     * callback entered, or it may be a program that called dispatchEvent() or
+     * AbortController.abort(), which then had promise jobs run in the middle
+     * of it. The two cannot be told apart from here.
+     *
+     * Node never drains between the listeners of one event, however it was
+     * fired, and this runtime is Node-shaped. The jobs run when the loop
+     * callback returns (tjs_call_handler). */
     return JS_UNDEFINED;
 }
 
